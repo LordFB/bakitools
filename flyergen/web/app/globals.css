@@ -1,0 +1,262 @@
+/* Palet gelijk aan labelgen, zodat de tools als één geheel aanvoelen. */
+:root {
+  --cream: #faf6ef;
+  --cream-2: #f2ead9;
+  --ink: #2c2118;
+  --ink-soft: #6b5844;
+  --amber: #c97f2d;
+  --amber-strong: #a86318;
+  --green: #3d7a4a;
+  --red: #b3403a;
+  --line: #e4d8c3;
+  --card: #ffffff;
+  --shadow: 0 1px 2px rgba(44, 33, 24, 0.08), 0 4px 14px rgba(44, 33, 24, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.logo span {
+  color: var(--amber-strong);
+}
+
+.header-spacer {
+  flex: 1;
+}
+
+/* Twee kolommen: links de editor, rechts de PDF-voorvertoning. */
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 460px);
+  gap: 18px;
+  padding: 18px 20px 40px;
+  align-items: start;
+}
+
+@media (max-width: 1000px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 140px;
+}
+
+.field label {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  width: 100%;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--amber);
+  outline-offset: -1px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 54px;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--cream-2);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--amber);
+  border-color: var(--amber-strong);
+  color: #fff;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--amber-strong);
+}
+
+button.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 4px 7px;
+}
+
+button.danger {
+  color: var(--red);
+}
+
+/* --- Secties en regels --- */
+
+.section {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.section-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--cream-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.section-head input {
+  font-weight: 700;
+  background: transparent;
+  border-color: transparent;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 90px auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+@media (max-width: 700px) {
+  .item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.allergen-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 4px 10px 10px;
+}
+
+.chip {
+  font-size: 11.5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.chip.on {
+  background: var(--amber);
+  border-color: var(--amber-strong);
+  color: #fff;
+}
+
+/* --- Voorvertoning --- */
+
+.preview {
+  position: sticky;
+  top: 62px;
+}
+
+.preview iframe {
+  width: 100%;
+  height: 70vh;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.muted {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+.error {
+  color: var(--red);
+  font-size: 12.5px;
+}

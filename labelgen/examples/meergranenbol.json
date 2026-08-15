@@ -1,0 +1,44 @@
+{
+  "product": {
+    "name": "Meergranenbol",
+    "description": "zacht bolletje met zonnebloempitten",
+    "category": "brood",
+    "net_weight_g": 85,
+    "count": 1,
+    "price_eur": 1.5,
+    "price_per_kg_eur": 17.65,
+    "barcode": "8712345678906",
+    "lot": "2604-02",
+    "produced_on": "2026-08-07",
+    "shelf_life_days": 3,
+    "date_type": "THT",
+    "storage": "Bewaren op kamertemperatuur, niet in de koeling"
+  },
+  "ingredients": [
+    { "name": "tarwemeel", "allergen": "gluten" },
+    { "name": "roggebloem", "allergen": "gluten" },
+    { "name": "water", "allergen": "" },
+    { "name": "zonnebloempitten", "allergen": "" },
+    { "name": "gist", "allergen": "" },
+    { "name": "zout", "allergen": "" },
+    { "name": "melk", "allergen": "milk" }
+  ],
+  "allergens_may_contain": ["nuts"],
+  "operator": {
+    "name": "Bakkerij De Goudkruimel",
+    "street": "Hoofdstraat 12",
+    "postal_code": "1234 AB",
+    "city": "Amsterdam",
+    "phone": ""
+  },
+  "origin": "Nederland",
+  "nutrition": {
+    "energy_kcal": 265,
+    "fat_g": 4.2,
+    "satfat_g": 1.1,
+    "carbs_g": 48,
+    "sugars_g": 3.1,
+    "protein_g": 9.5,
+    "salt_g": 1.2
+  }
+}

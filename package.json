@@ -1,0 +1,24 @@
+{
+  "name": "bakitools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bakkerijgereedschap: BAKESYS (beheer) + Labelgen (etiketten) + Flyergen (flyers)",
+  "workspaces": [
+    "BAKESYS",
+    "labelgen/web",
+    "flyergen/web"
+  ],
+  "scripts": {
+    "setup": "npm install && npm run build",
+    "build": "npm run build -w BAKESYS && npm run build -w bakelabel-web && npm run build -w bakeflyer-web",
+    "build:native": "node scripts/build-native.mjs",
+    "bootstrap": "node BAKESYS/scripts/bootstrap.mjs",
+    "cleanup:tools": "node scripts/cleanup-tools.mjs",
+    "start": "npm run cleanup:tools && npm run bootstrap && npm run start -w BAKESYS",
+    "start:labelgen": "node scripts/cleanup-tools.mjs labelgen && npm run build:native && npm run start -w bakelabel-web",
+    "dev": "npm run cleanup:tools && npm run bootstrap && npm run dev -w BAKESYS",
+    "dev:labelgen": "node scripts/cleanup-tools.mjs labelgen && npm run dev -w bakelabel-web",
+    "start:flyergen": "node scripts/cleanup-tools.mjs flyergen && npm run build -w bakeflyer-web && npm run start -w bakeflyer-web",
+    "dev:flyergen": "npm run dev -w bakeflyer-web"
+  }
+}

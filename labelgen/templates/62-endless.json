@@ -1,0 +1,23 @@
+{
+  "id": "62-endless",
+  "name": "Etiket 62mm rol (62mm x 8m, DK-11204/22204)",
+  "media": { "size": "62", "length_mm": 42 },
+  "model": "QL-700",
+  "elements": [
+    { "type": "text", "field": "product.name", "x": 1.5, "y": 1.5, "w": 56, "h": 6.2, "font": "Lato", "size": 17, "bold": true, "align": "center", "valign": "middle", "shrink": true },
+    { "type": "text", "field": "product.description", "x": 1.5, "y": 8.0, "w": 56, "h": 2.4, "font": "Lato", "size": 6, "align": "center", "valign": "middle", "shrink": true },
+    { "type": "hline", "x": 1.5, "y": 10.9, "w": 56, "thickness": 0.25 },
+    { "type": "text", "field": "ingredients.formatted", "x": 1.5, "y": 11.4, "w": 56, "h": 6.6, "font": "Lato", "size": 5.5, "align": "left", "valign": "top", "shrink": true },
+    { "type": "text", "field": "allergens.present", "x": 1.5, "y": 18.2, "w": 56, "h": 2.2, "font": "Lato", "size": 5.2, "align": "left", "valign": "middle", "shrink": true },
+    { "type": "text", "field": "allergens.may_contain", "x": 1.5, "y": 20.5, "w": 56, "h": 2.2, "font": "Lato", "size": 5.2, "align": "left", "valign": "middle", "shrink": true },
+    { "type": "barcode", "format": "ean13", "field": "barcode.raw", "x": 1.5, "y": 23.0, "w": 56, "h": 3.8, "align": "center" },
+    { "type": "text", "field": "dates.best_before_short", "x": 1.5, "y": 27.2, "w": 56, "h": 2.3, "font": "Lato", "size": 5.8, "align": "center", "valign": "middle" },
+    { "type": "price", "field": "price.eur", "x": 1.5, "y": 29.9, "w": 27, "h": 4.4, "font": "Lato", "size": 14, "bold": true, "align": "left", "valign": "middle" },
+    { "type": "price", "field": "price.per_kg", "x": 28.5, "y": 30.1, "w": 29, "h": 3.6, "font": "Lato", "size": 7, "align": "right", "valign": "middle" },
+    { "type": "text", "field": "weight.net", "x": 1.5, "y": 34.5, "w": 28, "h": 2.3, "font": "Lato", "size": 5.8, "align": "left", "valign": "middle" },
+    { "type": "text", "field": "operator.line", "x": 30, "y": 34.5, "w": 27.5, "h": 2.3, "font": "Lato", "size": 5.5, "align": "right", "valign": "middle" },
+    { "type": "text", "field": "storage.label", "x": 1.5, "y": 37.0, "w": 56, "h": 2.3, "font": "Lato", "size": 5.5, "align": "center", "valign": "middle" },
+    { "type": "text", "field": "lot", "x": 1.5, "y": 39.5, "w": 28, "h": 2.2, "font": "Lato", "size": 5.5, "align": "left", "valign": "middle" },
+    { "type": "text", "field": "operator.name", "x": 30, "y": 39.5, "w": 27.5, "h": 2.2, "font": "Lato", "size": 5.5, "align": "right", "valign": "middle" }
+  ]
+}

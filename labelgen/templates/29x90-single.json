@@ -1,0 +1,23 @@
+{
+  "id": "29x90-single",
+  "name": "Standaard bakkerij-etiket (DK-11201, 29x90 mm)",
+  "media": { "size": "29x90" },
+  "model": "QL-700",
+  "elements": [
+    { "type": "text", "field": "product.name", "x": 0.5, "y": 1.0, "w": 24.9, "h": 10, "font": "Lato", "size": 12, "bold": true, "align": "center", "valign": "middle", "shrink": true },
+    { "type": "text", "field": "product.description", "x": 0.5, "y": 11.2, "w": 24.9, "h": 3.5, "font": "Lato", "size": 5.5, "align": "center", "valign": "middle", "shrink": true },
+    { "type": "hline", "x": 0.5, "y": 15.2, "w": 24.9, "thickness": 0.25 },
+    { "type": "text", "field": "ingredients.formatted", "x": 0.5, "y": 15.8, "w": 24.9, "h": 22, "font": "Lato", "size": 5.2, "align": "left", "valign": "top", "shrink": true },
+    { "type": "text", "field": "allergens.present", "x": 0.5, "y": 38.2, "w": 24.9, "h": 3, "font": "Lato", "size": 5, "align": "left", "valign": "middle", "shrink": true },
+    { "type": "text", "field": "allergens.may_contain", "x": 0.5, "y": 41.4, "w": 24.9, "h": 3, "font": "Lato", "size": 5, "align": "left", "valign": "middle", "shrink": true },
+    { "type": "text", "field": "dates.best_before_short", "x": 0.5, "y": 44.8, "w": 24.9, "h": 3, "font": "Lato", "size": 5.5, "align": "center", "valign": "middle" },
+    { "type": "hline", "x": 0.5, "y": 48.2, "w": 24.9, "thickness": 0.2 },
+    { "type": "price", "field": "price.eur", "x": 0.5, "y": 48.8, "w": 24.9, "h": 8, "font": "Lato", "size": 15, "bold": true, "align": "center", "valign": "middle" },
+    { "type": "price", "field": "price.per_kg", "x": 0.5, "y": 57.0, "w": 24.9, "h": 3, "font": "Lato", "size": 6.5, "align": "center", "valign": "middle" },
+    { "type": "text", "field": "weight.net", "x": 0.5, "y": 60.2, "w": 24.9, "h": 3, "font": "Lato", "size": 6, "align": "center", "valign": "middle" },
+    { "type": "barcode", "format": "ean13", "field": "barcode.raw", "x": 0.5, "y": 64.0, "w": 24.9, "h": 8, "align": "center" },
+    { "type": "text", "field": "operator.name", "x": 0.5, "y": 73.2, "w": 24.9, "h": 3, "font": "Lato", "size": 5.5, "align": "center", "valign": "middle" },
+    { "type": "text", "field": "operator.line", "x": 0.5, "y": 76.4, "w": 24.9, "h": 3.2, "font": "Lato", "size": 5, "align": "center", "valign": "middle" },
+    { "type": "text", "field": "lot", "x": 0.5, "y": 79.8, "w": 24.9, "h": 2.5, "font": "Lato", "size": 5, "align": "center", "valign": "middle" }
+  ]
+}
