@@ -1,3 +1,11 @@
+#ifndef _WIN32
+/* popen(), pclose() and WEXITSTATUS are POSIX APIs.  With glibc and
+   -std=c11 their declarations are hidden unless a POSIX feature level is
+   selected.  An implicit popen() declaration truncates the returned FILE *
+   on 64-bit Linux and makes `bakelabel printers`/`print` crash at runtime. */
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "common.h"
 
 #include <stdio.h>
@@ -168,15 +176,22 @@ int print_raw(const char *printer, const unsigned char *data, int len,
         return -1;
     }
     rc = pclose(f);
-    if (rc != 0) {
-        snprintf(err, errsz, "lp exited with status %d", rc);
+    if (rc == -1) {
+        snprintf(err, errsz, "could not wait for lp");
+        return -1;
+    }
+    if (!WIFEXITED(rc) || WEXITSTATUS(rc) != 0) {
+        if (WIFEXITED(rc))
+            snprintf(err, errsz, "lp exited with status %d", WEXITSTATUS(rc));
+        else
+            snprintf(err, errsz, "lp was terminated by a signal");
         return -1;
     }
     return 0;
 }
 
 int print_list_printers(char *out, size_t outsz) {
-    FILE *f = popen("lpstat -p 2>/dev/null", "r");
+    FILE *f = popen("LC_ALL=C lpstat -p 2>/dev/null", "r");
     char line[1024];
     size_t used = 0;
     if (!f) {
@@ -193,8 +208,8 @@ int print_list_printers(char *out, size_t outsz) {
         end = strchr(p, ' ');
         if (end) *end = 0;
         end = p + strlen(p);
-        while (end > p && (*end == ' ' || *end == '\n' || *end == '\r'))
-            *end-- = 0;
+        while (end > p && (end[-1] == ' ' || end[-1] == '\n' || end[-1] == '\r'))
+            *--end = 0;
         if (!*p) continue;
         {
             size_t o = 0;

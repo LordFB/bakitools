@@ -1,3 +1,8 @@
+#ifndef _WIN32
+/* Expose readlink() when compiling with -std=c11 on glibc (Debian). */
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "common.h"
 #include "device.h"
 #include "font.h"
@@ -54,7 +59,7 @@ static const char *env_or(const char *name, const char *dflt) {
 
 static int dir_exists(const char *path) {
     struct stat st;
-    return stat(path, &st) == 0 && (st.st_mode & S_IFDIR) != 0;
+    return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
 }
 
 /* Zoekt "templates" of "fonts" naast de executable (build/../<naam>) in plaats

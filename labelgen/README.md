@@ -60,6 +60,10 @@ universal driver / P-touch driver is gewoon een queue:
 - **Windows**: spooler (`OpenPrinter`/`WritePrinter`, datatype RAW).
 - **Linux**: `lp -d <printer> -o raw`.
 
+Op Debian/Ubuntu zijn naast de printerdriver ook de CUPS-clientprogramma's
+nodig (`lp` en `lpstat`, pakket `cups-client`). Controleer de zichtbare queues
+met `lpstat -p`; de naam in die uitvoer is de printernaam die Bakelabel gebruikt.
+
 Ondersteunde QL-modellen (via de raster-commandoset): QL-500 … QL-820NWB,
 QL-1050 … QL-1115NWB, PT-P750W/P900W. TJ-serie via een PCL-backend (basis).
 Zie `core/src/device.c` voor de model/labeltabellen (geport uit brother_ql).
