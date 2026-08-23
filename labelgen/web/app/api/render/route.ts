@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { runCli, parseJson, templatedir, fontdir } from "@/lib/cli";
+import { runCli, parseJson, fontdir } from "@/lib/cli";
 import type { IssueSet, RenderInfo } from "@/lib/types";
 import fs from "fs";
 import os from "os";
 import path from "path";
 import crypto from "crypto";
 import { templateUsesConfiguredLabel } from "@/lib/labelFormatServer";
+import { prepareSvgTemplate } from "@/lib/svgTemplates";
 
 export async function POST(req: NextRequest) {
   const body = parseJson(await req.text(), null) as {
@@ -27,13 +28,14 @@ export async function POST(req: NextRequest) {
   }
 
   const tmp = path.join(os.tmpdir(), `bakelabel-${crypto.randomUUID()}.png`);
+  const prepared = await prepareSvgTemplate(body.templateId, body.lengthMm ?? 42);
   const args = [
     "render",
     "-",
     "--template",
-    body.templateId,
+    prepared.id,
     "--templatedir",
-    templatedir(),
+    prepared.dir,
     "--fontdir",
     fontdir(),
     "--model",
@@ -46,6 +48,7 @@ export async function POST(req: NextRequest) {
 
   const res = await runCli(args, JSON.stringify(body.product));
   if (res.code !== 0) {
+    prepared.cleanup();
     return NextResponse.json(
       { error: res.stderr || res.stdout || "render mislukt" },
       { status: 500 },
@@ -60,6 +63,7 @@ export async function POST(req: NextRequest) {
   } catch {
     pngBase64 = "";
   } finally {
+    prepared.cleanup();
     try {
       fs.unlinkSync(tmp);
     } catch {

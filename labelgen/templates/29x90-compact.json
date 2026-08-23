@@ -1,0 +1,23 @@
+{
+  "id": "29x90-compact",
+  "name": "Compact & duidelijk (DK-11201, 29x90 mm)",
+  "media": { "size": "29x90" },
+  "model": "QL-700",
+  "elements": [
+    { "type": "text", "field": "product.name", "x": 0.7, "y": 1, "w": 24.5, "h": 8, "font": "Lato", "size": 11, "bold": true, "align": "left", "valign": "middle", "shrink": true },
+    { "type": "text", "field": "weight.net", "x": 19, "y": 9.2, "w": 6.2, "h": 3, "font": "Lato", "size": 6, "bold": true, "align": "right", "valign": "middle" },
+    { "type": "text", "field": "product.description", "x": 0.7, "y": 9.2, "w": 17.8, "h": 3, "font": "Lato", "size": 5.5, "shrink": true },
+    { "type": "hline", "x": 0.7, "y": 12.8, "w": 24.5, "thickness": 0.3 },
+    { "type": "text", "field": "ingredients.formatted", "x": 0.7, "y": 13.6, "w": 24.5, "h": 27, "font": "Lato", "size": 5.4, "shrink": true },
+    { "type": "text", "field": "allergens.present", "x": 0.7, "y": 41.2, "w": 24.5, "h": 3.5, "font": "Lato", "size": 5.2, "bold": true, "shrink": true },
+    { "type": "text", "field": "allergens.may_contain", "x": 0.7, "y": 45, "w": 24.5, "h": 3.5, "font": "Lato", "size": 5, "shrink": true },
+    { "type": "text", "field": "dates.best_before_short", "x": 0.7, "y": 49.2, "w": 24.5, "h": 3.5, "font": "Lato", "size": 6, "bold": true, "align": "center" },
+    { "type": "price", "field": "price.eur", "x": 0.7, "y": 53.2, "w": 12, "h": 8, "font": "Lato", "size": 15, "bold": true, "align": "left", "valign": "middle" },
+    { "type": "price", "field": "price.per_kg", "x": 13.2, "y": 55.5, "w": 12, "h": 4, "font": "Lato", "size": 6.5, "align": "right" },
+    { "type": "barcode", "format": "ean13", "field": "barcode.raw", "x": 0.7, "y": 62, "w": 24.5, "h": 8, "align": "center" },
+    { "type": "text", "field": "operator.name", "x": 0.7, "y": 71.2, "w": 24.5, "h": 3, "font": "Lato", "size": 5.5, "bold": true, "align": "center" },
+    { "type": "text", "field": "operator.line", "x": 0.7, "y": 74.5, "w": 24.5, "h": 3, "font": "Lato", "size": 5, "align": "center", "shrink": true },
+    { "type": "text", "field": "storage.label", "x": 0.7, "y": 78, "w": 24.5, "h": 3, "font": "Lato", "size": 5, "align": "center", "shrink": true },
+    { "type": "text", "field": "lot", "x": 0.7, "y": 81.2, "w": 24.5, "h": 2.5, "font": "Lato", "size": 5, "align": "center" }
+  ]
+}

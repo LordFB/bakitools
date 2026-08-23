@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ProductDoc, ALLERGENS, allergenNl } from "@/lib/types";
 import { addDaysIso } from "@/lib/defaultProduct";
 import { Section, Field, TextInput, NumInput, Select } from "./controls";
@@ -48,10 +48,12 @@ export default function EditorTabs({
   product,
   onChange,
   onReset,
+  onLogoUploaded,
 }: {
   product: ProductDoc;
   onChange: (p: ProductDoc) => void;
   onReset: () => void;
+  onLogoUploaded: () => void;
 }) {
   const [tab, setTab] = useState<TabId>("product");
   return (
@@ -78,7 +80,7 @@ export default function EditorTabs({
           Standaard herstellen
         </button>
       </div>
-      <TabPanel tab={tab} product={product} onChange={onChange} />
+      <TabPanel tab={tab} product={product} onChange={onChange} onLogoUploaded={onLogoUploaded} />
     </div>
   );
 }
@@ -87,10 +89,12 @@ function TabPanel({
   tab,
   product,
   onChange,
+  onLogoUploaded,
 }: {
   tab: TabId;
   product: ProductDoc;
   onChange: (p: ProductDoc) => void;
+  onLogoUploaded: () => void;
 }) {
   switch (tab) {
     case "product":
@@ -102,7 +106,7 @@ function TabPanel({
     case "ingredients":
       return <IngredientsTab product={product} onChange={onChange} />;
     case "bakery":
-      return <BakeryTab product={product} onChange={onChange} />;
+      return <BakeryTab product={product} onChange={onChange} onLogoUploaded={onLogoUploaded} />;
     case "nutrition":
       return <NutritionTab product={product} onChange={onChange} />;
   }
@@ -237,6 +241,15 @@ function ShelfTab({ product, onChange }: { product: ProductDoc; onChange: (p: Pr
 }
 
 function IngredientsTab({ product, onChange }: { product: ProductDoc; onChange: (p: ProductDoc) => void }) {
+  const [catalog, setCatalog] = useState<{ id: string; name: string; allergen: string }[]>([]);
+  const [catalogMessage, setCatalogMessage] = useState<string | null>(null);
+  useEffect(() => {
+    fetch("/api/ingredient-catalog")
+      .then((res) => res.json())
+      .then((data) => setCatalog(data.ingredients ?? []))
+      .catch(() => setCatalogMessage("Ingrediëntensuggesties konden niet worden geladen."));
+  }, []);
+
   const setIngredient = (idx: number, patch: { name?: string; allergen?: string }) =>
     onChange({
       ...product,
@@ -244,6 +257,34 @@ function IngredientsTab({ product, onChange }: { product: ProductDoc; onChange: 
         i === idx ? { ...ing, ...patch } : ing,
       ),
     });
+  const findKnown = (name: string) =>
+    catalog.find((entry) => entry.name.localeCompare(name.trim(), undefined, { sensitivity: "base" }) === 0);
+  const changeIngredientName = (idx: number, name: string) => {
+    const known = findKnown(name);
+    setIngredient(idx, known ? { name, allergen: known.allergen } : { name });
+  };
+  const rememberIngredient = async (name: string, allergen: string) => {
+    const cleanName = name.trim();
+    if (!cleanName) return;
+    try {
+      const res = await fetch("/api/ingredient-catalog", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: cleanName, allergen }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ingredient) throw new Error(data?.error || "Opslaan mislukt");
+      setCatalog((current) => {
+        const lower = cleanName.toLocaleLowerCase();
+        const next = current.filter((entry) => entry.id !== data.ingredient.id && entry.name.toLocaleLowerCase() !== lower);
+        next.push(data.ingredient);
+        return next.sort((a, b) => a.name.localeCompare(b.name, "nl"));
+      });
+      setCatalogMessage(null);
+    } catch {
+      setCatalogMessage(`“${cleanName}” kon niet worden onthouden.`);
+    }
+  };
   const toggleMayContain = (id: string) =>
     onChange({
       ...product,
@@ -258,8 +299,22 @@ function IngredientsTab({ product, onChange }: { product: ProductDoc; onChange: 
     <Section title="Ingrediënten" sub="Afnemend naar gewicht. Allergenen worden vet + onderstreept op het etiket.">
       {product.ingredients.map((ing, i) => (
         <div className="ing-row" key={i}>
-          <TextInput value={ing.name} onChange={(v) => setIngredient(i, { name: v })} placeholder="ingrediënt" />
-          <select value={ing.allergen} onChange={(e) => setIngredient(i, { allergen: e.target.value })}>
+          <input
+            value={ing.name}
+            list="ingredient-catalog"
+            autoComplete="off"
+            onChange={(event) => changeIngredientName(i, event.target.value)}
+            onBlur={() => void rememberIngredient(ing.name, ing.allergen)}
+            placeholder="ingrediënt"
+          />
+          <select
+            value={ing.allergen}
+            onChange={(e) => {
+              const allergen = e.target.value;
+              setIngredient(i, { allergen });
+              void rememberIngredient(ing.name, allergen);
+            }}
+          >
             <option value="">Geen allergeen</option>
             {ALLERGENS.map((a) => (
               <option key={a.id} value={a.id}>
@@ -282,6 +337,13 @@ function IngredientsTab({ product, onChange }: { product: ProductDoc; onChange: 
           </button>
         </div>
       ))}
+      <datalist id="ingredient-catalog">
+        {catalog.map((entry) => (
+          <option key={entry.id} value={entry.name}>
+            {entry.allergen ? allergenNl(entry.allergen) : "Geen allergeen"}
+          </option>
+        ))}
+      </datalist>
       <button
         className="btn btn-ghost"
         type="button"
@@ -314,11 +376,12 @@ function IngredientsTab({ product, onChange }: { product: ProductDoc; onChange: 
         ))}
       </div>
       <p className="hint">Alleen aankruisen bij mogelijke kruisbesmetting (“kan sporen bevatten van …”).</p>
+      {catalogMessage && <div className="legal warn">{catalogMessage}</div>}
     </Section>
   );
 }
 
-function BakeryTab({ product, onChange }: { product: ProductDoc; onChange: (p: ProductDoc) => void }) {
+function BakeryTab({ product, onChange, onLogoUploaded }: { product: ProductDoc; onChange: (p: ProductDoc) => void; onLogoUploaded: () => void }) {
   const setOp = (patch: Partial<ProductDoc["operator"]>) =>
     onChange({ ...product, operator: { ...product.operator, ...patch } });
   return (
@@ -350,8 +413,72 @@ function BakeryTab({ product, onChange }: { product: ProductDoc; onChange: (p: P
       <Field label="Partij / lotnummer">
         <TextInput value={product.product.lot} onChange={(v) => onChange({ ...product, product: { ...product.product, lot: v } })} placeholder="2604-02" />
       </Field>
+      <CompanyLogoUploader onUploaded={onLogoUploaded} />
       <p className="hint">Het lotnummer zorgt voor herleidbaarheid (Verordening 178/2002).</p>
     </Section>
+  );
+}
+
+function CompanyLogoUploader({ onUploaded }: { onUploaded: () => void }) {
+  const [uploading, setUploading] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [revision, setRevision] = useState(() => Date.now());
+
+  const upload = async (file: File | undefined) => {
+    if (!file) return;
+    setMessage(null);
+    if (!file.name.toLowerCase().endsWith(".svg") && file.type !== "image/svg+xml") {
+      setMessage("Kies een SVG-bestand.");
+      return;
+    }
+    if (file.size > 1024 * 1024) {
+      setMessage("Het SVG-logo mag maximaal 1 MB zijn.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const res = await fetch("/api/company-logo", {
+        method: "POST",
+        headers: { "Content-Type": "image/svg+xml" },
+        body: await file.text(),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || "Uploaden mislukt");
+      const nextRevision = Date.now();
+      setRevision(nextRevision);
+      setMessage("Logo opgeslagen en bijgewerkt in het logo-etiket.");
+      onUploaded();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Uploaden mislukt");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="logo-upload">
+      <div className="logo-upload-preview">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/api/company-logo?v=${revision}`} alt="Huidig bedrijfslogo" />
+      </div>
+      <div className="logo-upload-copy">
+        <strong>Bedrijfslogo</strong>
+        <span>SVG, maximaal 1 MB. Wordt gebruikt in het sjabloon “Met SVG-logo”.</span>
+        <label className={`btn btn-ghost btn-sm ${uploading ? "disabled" : ""}`}>
+          {uploading ? "Uploaden…" : "SVG-logo kiezen"}
+          <input
+            type="file"
+            accept=".svg,image/svg+xml"
+            disabled={uploading}
+            onChange={(event) => {
+              void upload(event.target.files?.[0]);
+              event.target.value = "";
+            }}
+          />
+        </label>
+        {message && <span className="logo-upload-message">{message}</span>}
+      </div>
+    </div>
   );
 }
 

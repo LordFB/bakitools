@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { runCli, parseJson, templatedir, fontdir } from "@/lib/cli";
+import { runCli, parseJson, fontdir } from "@/lib/cli";
 import type { IssueSet } from "@/lib/types";
 import { templateUsesConfiguredLabel } from "@/lib/labelFormatServer";
+import { prepareSvgTemplate } from "@/lib/svgTemplates";
 
 export async function POST(req: NextRequest) {
   const body = parseJson(await req.text(), null) as {
@@ -36,13 +37,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "labelhoogte is ongeldig" }, { status: 400 });
   }
 
+  const prepared = await prepareSvgTemplate(body.templateId, lengthMm);
   const args = [
     "print",
     "-",
     "--template",
-    body.templateId,
+    prepared.id,
     "--templatedir",
-    templatedir(),
+    prepared.dir,
     "--fontdir",
     fontdir(),
     "--model",
@@ -61,11 +63,13 @@ export async function POST(req: NextRequest) {
   try {
     res = await runCli(args, JSON.stringify(body.product));
   } catch (error) {
+    prepared.cleanup();
     return NextResponse.json(
       { ok: false, error: error instanceof Error ? error.message : "printproces kon niet starten" },
       { status: 500 },
     );
   }
+  prepared.cleanup();
 
   const parsed = parseJson<{
     ok?: boolean;

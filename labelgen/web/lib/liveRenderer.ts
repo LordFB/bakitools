@@ -16,6 +16,10 @@ export interface TplElement {
   shrink?: boolean;
   format?: string;
   thickness?: number;
+  src?: string;
+  data?: string;
+  bitmap_width?: number;
+  bitmap_height?: number;
 }
 
 export interface TemplateDef {
@@ -385,6 +389,10 @@ export function renderLabel(
       const thick = Math.max(1, MM(el.thickness ?? 0.2));
       ctx.fillStyle = "#000";
       ctx.fillRect(x, y, w, thick);
+    } else if (type === "svg" && el.src) {
+      drawSvg(ctx, el.src, x, y, w, h, () =>
+        renderLabel(canvas, tpl, product, lengthMm, fontFamily, maxWidth),
+      );
     } else if (type === "nutrition") {
       const lines = nutritionLines(product);
       if (lines.length) {
@@ -392,6 +400,32 @@ export function renderLabel(
       }
     }
   }
+}
+
+const svgImages = new Map<string, HTMLImageElement>();
+
+function drawSvg(
+  ctx: CanvasRenderingContext2D,
+  src: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  redraw: () => void,
+) {
+  let img = svgImages.get(src);
+  if (!img) {
+    img = new Image();
+    img.decoding = "async";
+    img.onload = redraw;
+    img.src = src;
+    svgImages.set(src, img);
+  }
+  if (!img.complete || !img.naturalWidth) return;
+  ctx.save();
+  ctx.filter = "grayscale(1) contrast(3)";
+  ctx.drawImage(img, x, y, w, h);
+  ctx.restore();
 }
 
 export function ensureFontFaceLoaded(family: string): Promise<void> {

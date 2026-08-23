@@ -24,6 +24,20 @@ static int align_of(const char *s, int dflt) {
     return dflt;
 }
 
+static void draw_bitmap(Surface *surf, const unsigned char *src, int sw, int sh,
+                        int x, int y, int w, int h) {
+    int dx, dy;
+    if (!src || sw <= 0 || sh <= 0 || w <= 0 || h <= 0) return;
+    for (dy = 0; dy < h; dy++) {
+        int sy = (int)((long long)dy * sh / h);
+        for (dx = 0; dx < w; dx++) {
+            int sx = (int)((long long)dx * sw / w);
+            unsigned char lum = src[(size_t)sy * (size_t)sw + (size_t)sx];
+            if (lum < 128) surface_ink_at(surf, x + dx, y + dy, 255);
+        }
+    }
+}
+
 static const QlLabel *resolve_label(const Jv *media, const QlModel *model,
                                     double length_mm, int *printable_w,
                                     int *printable_h) {
@@ -154,6 +168,15 @@ static void draw_element(Fonts *fonts, Surface *surf, const LabelDoc *doc,
         int thick = mm_to_px(thick_mm);
         if (thick < 1) thick = 1;
         surface_fill_rect(surf, bx, by, bw, thick);
+    } else if (str_ci_eq(type, "bitmap")) {
+        const char *encoded = jv_get_str(el, "data", "");
+        int sw = (int)jv_get_num(el, "bitmap_width", 0);
+        int sh = (int)jv_get_num(el, "bitmap_height", 0);
+        int data_len = 0;
+        unsigned char *pixels = base64_decode(encoded, &data_len);
+        if (pixels && sw > 0 && sh > 0 && data_len >= sw * sh)
+            draw_bitmap(surf, pixels, sw, sh, bx, by, bw, bh);
+        free(pixels);
     } else if (str_ci_eq(type, "nutrition")) {
         char buf[512];
         int pos = 0;

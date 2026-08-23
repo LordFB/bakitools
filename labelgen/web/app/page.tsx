@@ -133,6 +133,18 @@ export default function Page() {
 
   const template = templates.find((t) => t.id === templateId) ?? templates[0] ?? null;
 
+  const refreshCompanyLogo = () => {
+    const revision = Date.now();
+    setTemplates((current) => current.map((tpl) => ({
+      ...tpl,
+      elements: tpl.elements?.map((el) =>
+        el.type === "svg" && el.src?.split("?", 1)[0] === "/api/company-logo"
+          ? { ...el, src: `/api/company-logo?v=${revision}` }
+          : el,
+      ),
+    })));
+  };
+
   const onPrint = async () => {
     setPrintMsg(null);
     setPrinting(true);
@@ -263,7 +275,7 @@ export default function Page() {
             autoCut={autoCut}
             onAutoCut={setAutoCut}
           />
-          <EditorTabs product={product} onChange={setProduct} onReset={resetProduct} />
+          <EditorTabs product={product} onChange={setProduct} onReset={resetProduct} onLogoUploaded={refreshCompanyLogo} />
         </div>
 
         <div className="preview-wrap">

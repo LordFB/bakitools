@@ -105,6 +105,19 @@ CREATE TABLE IF NOT EXISTS ingredients (
 );
 CREATE INDEX IF NOT EXISTS idx_ingredients_active ON ingredients(active, name);
 
+-- Reusable declaration vocabulary for labels. Kept separate from stock
+-- ingredients: flour in a product declaration is not necessarily a tracked
+-- sandwich-stock item, while its allergen classification is label-specific.
+CREATE TABLE IF NOT EXISTS label_ingredients (
+  id          TEXT PRIMARY KEY,
+  name        TEXT NOT NULL COLLATE NOCASE UNIQUE,
+  allergen    TEXT NOT NULL DEFAULT '',
+  created_at  TEXT NOT NULL,
+  updated_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_label_ingredients_name
+  ON label_ingredients(name COLLATE NOCASE);
+
 -- One purchase of one ingredient. cost_cents is the whole purchase, fixed at
 -- buy time — no per-unit rate is derived from it anywhere.
 -- best_before mirrors stock_batches so daysUntil()/status decoration applies
