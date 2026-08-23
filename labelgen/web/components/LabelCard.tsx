@@ -51,6 +51,8 @@ export default function LabelCard({
   fonts,
   printer,
   printers,
+  refreshingPrinters,
+  onRefreshPrinters,
   onPrinter,
   printCount,
   onPrintCount,
@@ -68,6 +70,8 @@ export default function LabelCard({
   fonts: FontInfo[];
   printer: string;
   printers: PrinterInfo[];
+  refreshingPrinters: boolean;
+  onRefreshPrinters: () => void;
   onPrinter: (p: string) => void;
   printCount: number;
   onPrintCount: (n: number) => void;
@@ -140,6 +144,14 @@ export default function LabelCard({
               </option>
             ))}
           </select>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={onRefreshPrinters}
+            disabled={refreshingPrinters}
+          >
+            {refreshingPrinters ? "Zoeken…" : "Printers vernieuwen"}
+          </button>
         </div>
         <div className="label-field">
           <label>Aantal etiketten</label>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ProductDoc, FontInfo, PrinterInfo, IssueSet, CatalogEntry } from "@/lib/types";
 import { defaultProduct, sanitizeProduct } from "@/lib/defaultProduct";
 import { clientIssues } from "@/lib/fields";
@@ -58,6 +58,7 @@ export default function Page() {
   });
   const [autoCut, setAutoCut] = useState<boolean>(() => storedPrintSettings().autoCut !== false);
   const [printing, setPrinting] = useState(false);
+  const [refreshingPrinters, setRefreshingPrinters] = useState(false);
   const [printMsg, setPrintMsg] = useState<string | null>(null);
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [loadedId, setLoadedId] = useState<string | null>(() => {
@@ -67,6 +68,32 @@ export default function Page() {
       return null;
     }
   });
+
+  const refreshPrinters = useCallback(async () => {
+    setRefreshingPrinters(true);
+    try {
+      const response = await fetch("/api/printers", { cache: "no-store" });
+      if (!response.ok) throw new Error("printers ophalen mislukt");
+      const data = await response.json();
+      const nextPrinters: PrinterInfo[] = data.printers ?? [];
+      setPrinters(nextPrinters);
+      setPrinter((current) => {
+        const currentPrinter = nextPrinters.find((item) => item.name === current);
+        const savedName = storedPrintSettings().printer;
+        const savedPrinter = nextPrinters.find((item) => item.name === savedName);
+        const selected = currentPrinter ?? savedPrinter
+          ?? nextPrinters.find((item) => item.default) ?? nextPrinters[0];
+        if (selected && !currentPrinter && !hadStoredModel) {
+          setModel(modelFromPrinterName(selected.name) || "QL-700");
+        }
+        return selected?.name ?? "";
+      });
+    } catch {
+      // Keep the last known printer during a transient refresh failure.
+    } finally {
+      setRefreshingPrinters(false);
+    }
+  }, [hadStoredModel]);
 
   useEffect(() => {
     try {
@@ -104,21 +131,22 @@ export default function Page() {
       .then((r) => r.json())
       .then((d) => setFonts(d.fonts ?? []))
       .catch(() => {});
-    fetch("/api/printers")
-      .then((r) => r.json())
-      .then((d) => {
-        setPrinters(d.printers ?? []);
-        const saved = storedPrintSettings();
-        const previous = (d.printers ?? []).find((p: PrinterInfo) => p.name === saved.printer);
-        const def = (d.printers ?? []).find((p: PrinterInfo) => p.default);
-        const selected = previous ?? def ?? d.printers?.[0];
-        if (selected) {
-          setPrinter(selected.name);
-          if (!hadStoredModel) setModel(modelFromPrinterName(selected.name) || "QL-700");
-        }
-      })
-      .catch(() => {});
-  }, []);
+    void refreshPrinters();
+  }, [refreshPrinters]);
+
+  useEffect(() => {
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void refreshPrinters();
+    };
+    const timer = window.setInterval(refreshWhenVisible, 5000);
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [refreshPrinters]);
 
   useEffect(() => {
     if (!loadedId) return;
@@ -265,6 +293,8 @@ export default function Page() {
             fonts={fonts}
             printer={printer}
             printers={printers}
+            refreshingPrinters={refreshingPrinters}
+            onRefreshPrinters={() => void refreshPrinters()}
             onPrinter={(name) => {
               setPrinter(name);
               const inferred = modelFromPrinterName(name);
