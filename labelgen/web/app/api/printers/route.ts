@@ -8,6 +8,9 @@ export const revalidate = 0;
 export async function GET() {
   try {
     const res = await runCli(["printers"]);
+    if (res.code !== 0) {
+      throw new Error(res.stderr.trim() || "printers ophalen mislukt");
+    }
     const printers = parseJson<PrinterInfo[] | null>(res.stdout, []) ?? [];
     return NextResponse.json(
       { printers },

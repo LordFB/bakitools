@@ -136,14 +136,22 @@ export default function LabelCard({
         )}
         <div className="label-field">
           <label>Printer</label>
-          <select value={printer} onChange={(e) => onPrinter(e.target.value)}>
-            {printers.length === 0 && <option value="">Geen printers</option>}
+          <input
+            type="text"
+            value={printer}
+            list="printer-queues"
+            placeholder="CUPS-printerwachtrij"
+            aria-label="printer"
+            onChange={(e) => onPrinter(e.target.value)}
+          />
+          <datalist id="printer-queues">
             {printers.map((p) => (
-              <option key={p.name} value={p.name}>
-                {p.name}
-              </option>
+              <option key={p.name} value={p.name} />
             ))}
-          </select>
+          </datalist>
+          {printers.length === 0 && (
+            <small>Geen printers automatisch gevonden; voer de CUPS-wachtrijnaam handmatig in.</small>
+          )}
           <button
             type="button"
             className="btn btn-ghost"
