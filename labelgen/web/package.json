@@ -9,7 +9,7 @@
     "dev": "next dev -p 6601",
     "build": "next build",
     "start": "next start -p 6601",
-    "electron:linux": "npm run build && electron-builder --linux AppImage deb"
+    "electron:linux": "node electron/verify-builder.mjs && npm run build && electron-builder --linux AppImage deb"
   },
   "dependencies": {
     "better-sqlite3": "^11.3.0",

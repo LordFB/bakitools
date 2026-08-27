@@ -33,6 +33,16 @@ npm install
 npm run build:labelgen:linux
 ```
 
+De build controleert dat Electron Builder 24.13.3 actief is. Krijg je alsnog
+een fout met `require(@noble/hashes...)`, dan gebruikt de machine nog een oude
+`node_modules`-map of een globale Electron Builder. Voer vanuit de root uit:
+
+```bash
+rm -rf node_modules labelgen/web/node_modules
+npm ci
+npm run build:labelgen:linux
+```
+
 De pakketten komen in `labelgen/web/dist/`: een Debian 12-pakket (`.deb`) en
 een portable AppImage. De app start de Labelgen-server zelf; er is geen losse
 Node-server nodig. Bewerkbare gegevens (catalogus, logo's en toegevoegde
