@@ -2,7 +2,10 @@
   "name": "bakelabel-web",
   "version": "0.1.0",
   "description": "Bakelabel desktop app for Brother label printers",
-  "author": "Bakitools",
+  "author": {
+    "name": "Bakitools",
+    "email": "support@bakitools.nl"
+  },
   "private": true,
   "main": "electron/main.cjs",
   "scripts": {
