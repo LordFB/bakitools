@@ -30,6 +30,7 @@
   "build": {
     "appId": "nl.bakitools.bakelabel",
     "productName": "Bakelabel",
+    "asar": false,
     "files": ["electron/**", "package.json"],
     "extraResources": [
       { "from": ".next/standalone", "to": "server" },

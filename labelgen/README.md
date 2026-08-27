@@ -33,6 +33,10 @@ npm install
 npm run build:labelgen:linux
 ```
 
+De desktopbuild gebruikt bewust geen ASAR-archief: de Next-server en de
+native printerdriver moeten als gewone bestanden beschikbaar blijven. Dit
+vermijdt ook archive-read-fouten tijdens het maken van een `.deb` of AppImage.
+
 De build controleert dat Electron Builder 24.13.3 actief is. Krijg je alsnog
 een fout met `require(@noble/hashes...)`, dan gebruikt de machine nog een oude
 `node_modules`-map of een globale Electron Builder. Voer vanuit de root uit:
