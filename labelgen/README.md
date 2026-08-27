@@ -25,7 +25,8 @@ Linux en macOS en slaat het bouwen over als de binary al actueel is.
 
 ## Linux-desktopapp (Electron)
 
-Bouw op een Linux-machine met Node.js, `build-essential` en `cups-client`:
+Bouw op een Linux-machine met Node.js, `python3`, `build-essential` en
+`cups-client`:
 
 ```bash
 npm install
