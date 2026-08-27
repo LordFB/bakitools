@@ -12,6 +12,7 @@
     "setup": "npm install && npm run build",
     "build": "npm run build -w BAKESYS && npm run build -w bakelabel-web && npm run build -w bakeflyer-web",
     "build:native": "node scripts/build-native.mjs",
+    "build:labelgen:linux": "npm run build:native && npm run electron:linux -w bakelabel-web",
     "bootstrap": "node BAKESYS/scripts/bootstrap.mjs",
     "cleanup:tools": "node scripts/cleanup-tools.mjs",
     "start": "npm run cleanup:tools && npm run bootstrap && npm run start -w BAKESYS",

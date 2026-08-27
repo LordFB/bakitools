@@ -28,6 +28,7 @@ Labelgen en Flyergen start je vanaf het overzicht in BAKESYS (of los met
 | `npm run start:labelgen` | C-kern bouwen indien nodig, daarna Labelgen starten |
 | `npm run build` | Alle apps bouwen |
 | `npm run build:native` | Alleen de C-kern van Labelgen (`labelgen/build/bakelabel`) |
+| `npm run build:labelgen:linux` | Bouwt de Linux-desktopapp van Labelgen (`.deb` en AppImage) |
 | `npm run bootstrap` | Database aanmaken/bijwerken, migreren en back-uppen |
 | `node scripts/start-tool.mjs <id>` | Eén tool starten zonder npm/shell — dit gebruikt BAKESYS intern |
 | `npm run cleanup:tools` | Achtergebleven Labelgen/Flyergen-processen op hun vaste poorten stoppen |

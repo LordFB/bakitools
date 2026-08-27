@@ -2,10 +2,12 @@
   "name": "bakelabel-web",
   "version": "0.1.0",
   "private": true,
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "next dev -p 6601",
     "build": "next build",
-    "start": "next start -p 6601"
+    "start": "next start -p 6601",
+    "electron:linux": "npm run build && electron-builder --linux AppImage deb"
   },
   "dependencies": {
     "better-sqlite3": "^11.3.0",
@@ -19,6 +21,26 @@
     "@types/node": "^20.14.0",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
-    "typescript": "^5.5.4"
+    "typescript": "^5.5.4",
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "nl.bakitools.bakelabel",
+    "productName": "Bakelabel",
+    "files": ["electron/**", "package.json"],
+    "extraResources": [
+      { "from": ".next/standalone", "to": "server" },
+      { "from": ".next/static", "to": "server/.next/static" },
+      { "from": "public", "to": "server/public" },
+      { "from": "../build", "to": "labelgen/build" },
+      { "from": "../templates", "to": "labelgen/templates" },
+      { "from": "../fonts", "to": "labelgen/fonts" },
+      { "from": "public", "to": "labelgen/web/public" }
+    ],
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Office"
+    }
   }
 }

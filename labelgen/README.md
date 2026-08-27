@@ -23,6 +23,20 @@ npm run start:labelgen    # C-kern bouwen indien nodig, daarna de webapp
 Alleen de C-kern bouwen kan met `npm run build:native`; dat werkt op Windows,
 Linux en macOS en slaat het bouwen over als de binary al actueel is.
 
+## Linux-desktopapp (Electron)
+
+Bouw op een Linux-machine met Node.js, `build-essential` en `cups-client`:
+
+```bash
+npm install
+npm run build:labelgen:linux
+```
+
+De pakketten komen in `labelgen/web/dist/`: een Debian 12-pakket (`.deb`) en
+een portable AppImage. De app start de Labelgen-server zelf; er is geen losse
+Node-server nodig. Bewerkbare gegevens (catalogus, logo's en toegevoegde
+lettertypen) staan in de gebruikersdata-map, niet in de installatie.
+
 Meestal start je Bakelabel niet los, maar vanaf het overzicht van BAKESYS.
 
 De poort staat standaard op **6601** (het bereik 6600–6700 is voor de

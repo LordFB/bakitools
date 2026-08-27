@@ -6,3 +6,4 @@ node_modules
 *.pid
 *.zip
 data/company-logo.svg
+labelgen/web/dist/
