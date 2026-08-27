@@ -78,6 +78,10 @@ export default function Page() {
       const nextPrinters: PrinterInfo[] = data.printers ?? [];
       setPrinters(nextPrinters);
       setPrinter((current) => {
+        // CUPS can briefly return no queues while it is reconnecting.  Do not
+        // clear a working selection in that case: doing so disables Printen
+        // until a later poll happens to succeed.
+        if (nextPrinters.length === 0) return current;
         const currentPrinter = nextPrinters.find((item) => item.name === current);
         const savedName = storedPrintSettings().printer;
         const savedPrinter = nextPrinters.find((item) => item.name === savedName);
